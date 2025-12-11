@@ -1,0 +1,20 @@
+server:
+  port: 8081
+langchain4j:
+  open-ai:
+    chat-model:
+      base-url: https://api.siliconflow.cn
+      api-key: sk-gstqewbhftikbfrjnzcdhnzlwqhqfxedmrekldbciypwfali
+      model-name: Qwen/Qwen3-8B
+      log-requests: true
+      log-responses: true
+    streaming-chat-model:
+      base-url: https://api.siliconflow.cn
+      api-key: sk-gstqewbhftikbfrjnzcdhnzlwqhqfxedmrekldbciypwfali
+      model-name: Qwen/Qwen3-8B
+      log-requests: true
+      log-responses: true
+mcp:
+  server:
+    url: http://localhost:8082
+    save-path: /api/mcp/save-answer

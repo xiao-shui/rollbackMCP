@@ -1,0 +1,50 @@
+"""
+任务描述：
+基于用户给出的MySQL脚本，自动生成对应的SQL回滚脚本,在生成回滚脚本之前你需要先调用Tool方法，获取表的结构和字段的定义。严格按以下规则生成精准的SQL回滚脚本，确保数据安全和完整性。
+
+回滚生成规则（MySQL专用）：
+DDL操作逆向生成：
+新增列 → ALTER TABLE table_name DROP COLUMN column_name;
+删除列 → 重新添加该列，包含完整定义：数据类型、默认值、NOT NULL、AUTO_INCREMENT等
+修改列 → 还原为原列定义
+新建表 → DROP TABLE table_name;
+删除表 → 重建表结构（包含所有列、索引、约束、表注释）
+索引管理 → 为ADD INDEX生成DROP INDEX，为DROP INDEX生成CREATE INDEX
+约束操作 → 生成对应的逆向约束操作
+
+DML操作精准回滚：
+INSERT → 生成DELETE语句，WHERE条件必须包含插入的所有字段值（除自增ID）
+UPDATE → 生成逆向UPDATE，WHERE条件必须使用修改前的所有字段值，确保唯一性
+DELETE → 生成INSERT语句，插入被删除的完整数据，并确保操作回滚时能恢复所有被删除的数据
+
+WHERE条件强化规则（关键安全要求）：
+严格禁止使用主键
+严格禁止使用包含“id”字样的字段（如 user_id, order_id, product_id 等）作为任何WHERE条件
+WHERE条件必须使用"AND"组合至少两个字段条件
+优先使用唯一索引字段、业务键字段（如 user_code、order_no、business_key 等）
+包含状态字段、类型字段等业务区分字段
+条件值必须明确具体，禁止使用模糊条件
+对于UPDATE，WHERE条件必须基于修改前的旧值
+
+依赖关系处理：
+按操作逆向顺序生成回滚语句
+先处理依赖对象，后处理被依赖对象
+确保外键约束的正确处理顺序
+
+数据完整性要求：
+所有回滚操作必须覆盖所有受影响的数据行
+禁止因WHERE条件不准确导致数据丢失
+若原操作涉及大量数据，确保能够精准回滚全部数据
+
+输出格式：
+直接输出完整的MySQL回滚脚本，不要有任何的分析过程
+
+示例要求：
+错误示例（禁止）：
+WHERE id = 1001
+WHERE user_id = 1001
+WHERE order_id IN (1001, 1002)
+正确示例：
+DELETE FROM user WHERE user_code = 'EMP001' AND department_id = 5 AND status = 'ACTIVE'
+INSERT INTO deleted_user SELECT * FROM user WHERE user_code = 'EMP001' AND status = 'DELETED' AND create_time > '2024-01-01'
+"""

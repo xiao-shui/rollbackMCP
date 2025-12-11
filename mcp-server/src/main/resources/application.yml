@@ -1,0 +1,8 @@
+server:
+  port: 8082 # Server端口，与Client配置一致
+
+# 回答文件保存配置
+mcp:
+  answer:
+    save-dir: D:/桌面/实习学习资料 # 本地保存目录（需手动确认路径，Linux改/root/mcp-answer/）
+    file-prefix: mcp-answer- # 文件名前缀
